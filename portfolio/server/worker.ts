@@ -18,7 +18,8 @@ interface Env extends Access {
 }
 type Stored = { id: number; content: string };
 import { Site, fields, Project, Slug, applyDraft, mediaIn } from "./schema.ts";
-import { adminPage, render, escape } from "./render.ts";
+import { robots, sitemap } from "../seo.ts";
+import { adminPage, render } from "./render.ts";
 const privateHeaders = {
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex, nofollow",
@@ -451,32 +452,13 @@ async function handle(req: Request, env: Env) {
   const isPreview = url.hostname.endsWith(".iamzubair6-github-io.pages.dev");
   if (isPreview && path === "/robots.txt")
     return new Response("User-agent: *\nDisallow: /\n");
-  if (path === "/robots.txt")
-    return new Response(
-      "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /auth/\nSitemap: " +
-        url.origin +
-        "/sitemap.xml",
-    );
+  if (path === "/robots.txt") return new Response(robots);
   if (path === "/sitemap.xml") {
-    const routes = [
-      "/",
-      "/work",
-      ...site.pages.filter((p) => p.visible).map((p) => "/p/" + p.slug),
-      ...site.order
-        .filter((k) => !site.projects[k].archived)
-        .map((k) => "/work/" + k),
-    ];
-    return new Response(
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        routes
-          .map(
-            (route) =>
-              "<url><loc>" + escape(url.origin + route) + "</loc></url>",
-          )
-          .join("") +
-        "</urlset>",
-      { headers: { "Content-Type": "application/xml" } },
-    );
+    if (isPreview)
+      return new Response(null, { status: 404, headers: privateHeaders });
+    return new Response(sitemap(site), {
+      headers: { "Content-Type": "application/xml; charset=utf-8" },
+    });
   }
   const headers = {
     ...htmlHeaders,

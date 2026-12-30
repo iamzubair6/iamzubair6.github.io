@@ -19,4 +19,4 @@ Push your changes to `master` to deploy. GitHub Actions builds the website and p
 
 ## Content changes
 
-Use the dashboard to publish text, images and projects. Visitors with JavaScript enabled receive the latest published content on page load. Run **Deploy portfolio to GitHub Pages** from the [Actions tab](https://github.com/iamzubair6/iamzubair6.github.io/actions/workflows/vite.yml) to refresh the static HTML, sitemap and search previews without a code change. See the owner guide for details.
+Use the dashboard to publish text, images and projects. Visitors with JavaScript enabled receive the latest published content on page load. GitHub Actions checks for a new CMS release every six hours and rebuilds when needed. For an immediate refresh, run **Deploy portfolio to GitHub Pages** from the [Actions tab](https://github.com/iamzubair6/iamzubair6.github.io/actions/workflows/vite.yml) to refresh the static HTML, sitemap and search previews without a code change. See the owner guide for details.

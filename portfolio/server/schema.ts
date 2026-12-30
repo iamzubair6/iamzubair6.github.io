@@ -29,7 +29,13 @@ export const Slug = z
         "quotes",
       ].includes(s),
   );
+const seo = {
+  seoTitle: z.string().trim().max(140).default(""),
+  seoDescription: z.string().trim().max(320).default(""),
+  noIndex: z.boolean().default(false),
+};
 export const Project = z.strictObject({
+  ...seo,
   name: short,
   category: short,
   role: short,
@@ -60,6 +66,7 @@ export const fields = {
     .array(
       z.strictObject({
         slug: pageSlug,
+        ...seo,
         title: short,
         description: text,
         body: text,
@@ -124,6 +131,8 @@ export const fields = {
     services: text,
     title: short,
     description: text,
+    workSeoTitle: seo.seoTitle,
+    workSeoDescription: seo.seoDescription,
     notFound: short,
     motion: z.boolean(),
   }),

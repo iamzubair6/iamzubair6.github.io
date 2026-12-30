@@ -8,9 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "portfolio:build": "npm run portfolio:check && node portfolio/build.ts",
-    "portfolio:github": "npm run portfolio:check && node portfolio/build.ts --github",
+    "portfolio:github": "npm run portfolio:check && node portfolio/build.ts --github && node portfolio/tests/seo.ts",
     "portfolio": "yarn portfolio:build && node portfolio/local.ts",
-    "portfolio:test": "yarn portfolio:build && node portfolio/tests/check.ts",
+    "portfolio:test": "yarn portfolio:build && node portfolio/tests/seo.ts && node portfolio/tests/check.ts",
     "portfolio:check": "portfolio/node_modules/.bin/tsc --project portfolio"
   },
   "dependencies": {

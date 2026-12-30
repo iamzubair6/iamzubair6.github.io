@@ -55,6 +55,20 @@ export async function flow(
   const copy = await state();
   assert.equal(copy.drafts["copy-maison"].value.name, "Maison copy");
   assert.equal(copy.drafts.maison, undefined);
+  await click("SEO");
+  await page
+    .getByLabel("Search title (optional)")
+    .fill("A private search title");
+  await page.getByLabel("Keep public but exclude").check();
+  await wait("Saved");
+  const searchDraft = (await state()).drafts["copy-maison"].value;
+  assert.equal(searchDraft.seoTitle, "A private search title");
+  assert.equal(searchDraft.noIndex, true);
+  assert.ok(
+    !(await (await publicGet("/api/published")).text()).includes(
+      "A private search title",
+    ),
+  );
   page.once("dialog", (d) => d.accept());
   await click("Discard draft");
   await wait("All changes published");

@@ -1,5 +1,6 @@
 import { mkdir, writeFile, copyFile } from "node:fs/promises";
-import { githubOrigin, cmsOrigin, publicFeed } from "./published.ts";
+import { publicPaths, robots, sitemap } from "./seo.ts";
+import { cmsOrigin, publicFeed } from "./published.ts";
 import { githubHtml, readSnapshot } from "./github-render.ts";
 
 export async function githubPages(out: string, assets: typeof BUNDLE) {
@@ -11,31 +12,15 @@ export async function githubPages(out: string, assets: typeof BUNDLE) {
   if (!response.ok)
     throw Error("Cannot load published release: " + response.status);
   const snapshot = readSnapshot(await response.json());
-  const paths = [
-    "/",
-    "/work",
-    ...snapshot.site.order.map((slug) => "/work/" + slug),
-    ...snapshot.site.pages.map((page) => "/p/" + page.slug),
-  ];
+  const paths = publicPaths(snapshot.site);
   for (const path of paths) {
     const dir = path === "/" ? out : out + path;
     await mkdir(dir, { recursive: true });
     await writeFile(dir + "/index.html", githubHtml(snapshot, path, assets));
   }
   await writeFile(out + "/404.html", githubHtml(snapshot, "/404", assets));
-  const urls = paths.map(
-    (path) => githubOrigin + path + (path === "/" ? "" : "/"),
-  );
-  await writeFile(
-    out + "/sitemap.xml",
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((url) => "<url><loc>" + url + "</loc></url>").join("")}</urlset>`,
-  );
-  await writeFile(
-    out + "/robots.txt",
-    "User-agent: *\nDisallow: /admin/\nSitemap: " +
-      githubOrigin +
-      "/sitemap.xml\n",
-  );
+  await writeFile(out + "/sitemap.xml", sitemap(snapshot.site));
+  await writeFile(out + "/robots.txt", robots);
   // Authentication stays on its registered HTTPS origin. No automatic navigation.
   await mkdir(out + "/admin", { recursive: true });
   await writeFile(

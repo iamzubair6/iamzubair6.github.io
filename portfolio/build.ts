@@ -46,6 +46,11 @@ for (const { cover } of Object.values(site.projects)) {
   const img = sharp("src" + cover);
   await img
     .clone()
+    .resize(1200, 630, { fit: "cover", position: "top" })
+    .jpeg({ quality: 87, mozjpeg: true })
+    .toFile(dest + cover + ".social.jpg");
+  await img
+    .clone()
     .resize(1200, 675, { fit: "cover" })
     .webp({ quality: 85 })
     .toFile(dest + cover + ".preview.webp");
@@ -56,6 +61,14 @@ for (const { cover } of Object.values(site.projects)) {
     .toFile(dest + cover + ".thumb.webp");
 }
 await fs.writeFile(dest + "/assets/favicon.svg", favicon);
+await sharp(Buffer.from(favicon))
+  .resize(180, 180)
+  .png()
+  .toFile(dest + "/assets/apple-touch-icon.png");
+await sharp("portfolio/client/dusk.webp")
+  .resize(1200, 630)
+  .jpeg({ quality: 90, mozjpeg: true })
+  .toFile(dest + "/assets/portfolio.social.jpg");
 for (const [source, file, name] of [
   [
     "@fontsource-variable/space-grotesk",

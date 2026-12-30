@@ -14,7 +14,14 @@ The existing React/Vite site still uses `yarn build` and writes to `build/`. The
 
 Pushing to `master` triggers both the GitHub Pages workflow and the Cloudflare production build. GitHub serves its own homepage, work index, project pages, custom pages, fonts, scripts and 3D scene. `/admin/` on GitHub provides a link to the secure dashboard on Cloudflare. CMS uploads are served by the same Cloudflare backend.
 
-Each GitHub build reads the published release from `/api/published` and renders the full site. A browser checks for newer content on page load without sending credentials. Private drafts and archive data are excluded. On a slow or unavailable connection, the built version stays usable. If you archive or remove public content, rebuild GitHub Pages to remove the older static copy. Newly added URLs work through the JavaScript fallback but return HTTP 404 to crawlers until rebuilt. Trigger the workflow manually after adding pages or changing search metadata to update the static copies, URLs and sitemap.
+Each GitHub build reads the published release from `/api/published` and renders the full site. A browser checks for newer content on page load without sending credentials. Private drafts and archive data are excluded. On a slow or unavailable connection, the built version stays usable. GitHub Actions checks the release number every six hours and rebuilds when it changes. New URLs can return HTTP 404 and removed pages can remain in static HTML until that build finishes. For an immediate refresh, run [Deploy portfolio to GitHub Pages](https://github.com/iamzubair6/iamzubair6.github.io/actions/workflows/vite.yml) manually on master.
+
+## Search and sharing
+
+- Choose **Profile & site → SEO** for the homepage and project list. Each project has an **SEO** tab. Custom pages have search fields in **Pages**. Leave optional fields blank for automatic titles and descriptions. The homepage shares the ZR artwork and projects share their covers.
+- To keep a public URL out of the sitemap and request removal from search, check **Keep public but exclude from search and sitemap**. Anyone with the URL can still see it. Keep sensitive information out of published content.
+- The primary address is [iamzubair6.github.io](https://iamzubair6.github.io/). Both production hosts declare the same preferred URLs with a trailing slash. The [sitemap](https://iamzubair6.github.io/sitemap.xml) includes searchable public pages only. Drafts, previews, the editor and missing pages have indexing disabled.
+- In [Google Search Console](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fiamzubair6.github.io%2F), select the HTTPS GitHub Pages URL-prefix property. Verify ownership if prompted. The build preserves the existing Google verification file. Submit `sitemap.xml` if it is missing, then use URL Inspection to check the homepage and a project. Search engines decide when to update listings.
 
 ## Run from the repository root
 
@@ -75,7 +82,7 @@ Development started on `portfolio/inside-the-interface`, based on `965e9031d279d
 | `src/assets/RESUME_ZUBAIR_RAHMAN.pdf` | Résumé | Original PDF retained. Existing public links and PDF currency need owner review. |
 | `src/components/Contact.jsx` | Contact footer | Direct email and social links. The old form specified a third-party recipient. No messages are sent by the prototype. |
 | Existing anchors | Home | Preserved #about, #work (experience) and #contact. Selected projects use #projects. |
-| `index.html`, CNAME, search files | Server metadata | Canonicals follow the request origin. The old rahmanzubair.me references and verification tags need review before launch. |
+| `index.html`, CNAME, search files | Server metadata | The GitHub Pages build generates search metadata and preserves the Google verification file. Legacy root metadata and CNAME are excluded. |
 | Other assets | Original source only | Unused screenshots, older planet and icons preserved. Planet license in public/planet/license.txt. Space Grotesk and IBM Plex Mono are packaged locally with their licenses. Screenshot rights remain unconfirmed. |
 
 The source at the baseline commit remains available with all filenames. Create an archive with `git archive --format=tar.gz -o .portfolio/original.tar.gz 965e903`. Original screenshots were taken against the local baseline with external requests blocked.

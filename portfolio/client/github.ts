@@ -26,16 +26,10 @@ async function refresh() {
     const doc = new DOMParser().parseFromString(html, "text/html");
     if (!doc.querySelector("#main")) return;
     document.title = doc.title;
-    document.head
-      .querySelectorAll(
-        'meta[name=description],meta[property^="og:"],link[rel=canonical],meta[name=robots]',
-      )
-      .forEach((el) => el.remove());
-    document.head.append(
-      ...doc.head.querySelectorAll(
-        'meta[name=description],meta[property^="og:"],link[rel=canonical],meta[name=robots]',
-      ),
-    );
+    const metadata =
+      'meta[name=description],meta[name=author],meta[property^="og:"],meta[name^="twitter:"],link[rel=canonical],meta[name=robots],script[type="application/ld+json"]';
+    document.head.querySelectorAll(metadata).forEach((el) => el.remove());
+    document.head.append(...doc.head.querySelectorAll(metadata));
     document.body.replaceWith(doc.body);
     if (location.hash)
       document.getElementById(location.hash.slice(1))?.scrollIntoView();

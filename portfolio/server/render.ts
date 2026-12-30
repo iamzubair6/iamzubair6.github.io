@@ -1,3 +1,5 @@
+import { metadata } from "../seo.ts";
+import { githubOrigin, cmsOrigin } from "../published.ts";
 import { galleryKeys } from "./schema.ts";
 import { logo } from "../mark.ts";
 import type { SiteData, ProjectData } from "./schema.ts";
@@ -7,8 +9,8 @@ type Page = {
   bundles?: typeof BUNDLE;
   title: string;
   description?: string;
-  canonical?: string | null;
-  image?: string;
+  seo?: ReturnType<typeof metadata>;
+  home?: boolean;
   admin?: boolean;
   body: Markup;
   appearance?: SiteData["appearance"];
@@ -53,8 +55,8 @@ function shell({
   bundles = BUNDLE,
   title,
   description = "",
-  canonical,
-  image,
+  seo,
+  home,
   admin = false,
   body,
   appearance,
@@ -75,10 +77,39 @@ function shell({
             : ""
         }
         <link rel="icon" href="/assets/favicon.svg" />
+        <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+        ${home ? html`<link rel="preload" as="image" href="/assets/dusk.webp" media="(min-width: 720px)" /><link rel="preload" as="image" href="/assets/mobile-dusk.webp" media="(max-width: 719px)" />` : ""}
         <title>${title}</title>
         <meta name="description" content="${description}" />
         <meta name="theme-color" content="#0b0c0e" />
-        ${canonical ? html`<link rel="canonical" href="${canonical}" /><meta property="og:title" content="${title}" /><meta property="og:description" content="${description}" /><meta property="og:url" content="${canonical}" />${image ? html`<meta property="og:image" content="${image}" />` : ""}` : html`<meta name="robots" content="noindex,nofollow" />`}
+        ${
+          seo
+            ? html`
+                <link rel="canonical" href="${seo.url}" />
+                <meta
+                  name="robots"
+                  content="index,follow,max-image-preview:large"
+                />
+                <meta name="author" content="${seo.siteName}" />
+                <meta property="og:site_name" content="${seo.siteName}" />
+                <meta property="og:type" content="${seo.type}" />
+                <meta property="og:title" content="${title}" />
+                <meta property="og:description" content="${description}" />
+                <meta property="og:url" content="${seo.url}" />
+                <meta property="og:image" content="${seo.image}" />
+                <meta property="og:image:alt" content="${seo.alt}" />
+                ${seo.upload ? "" : html`<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:type" content="image/jpeg" />`}
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content="${title}" />
+                <meta name="twitter:description" content="${description}" />
+                <meta name="twitter:image" content="${seo.image}" />
+                <meta name="twitter:image:alt" content="${seo.alt}" />
+                <script type="application/ld+json">
+                  ${new Markup(JSON.stringify(seo.graph).replaceAll("<", "\\u003c"))}
+                </script>
+              `
+            : html`<meta name="robots" content="noindex,nofollow" />`
+        }
         <link
           rel="preload"
           href="/assets/space.woff2"
@@ -154,7 +185,7 @@ function work(p: Profile, items: Item[], home: boolean, base: string) {
                   >
                     <b>${number(i)}</b>
                     <div>
-                      <h3>${item.name}</h3>
+                      ${home ? html`<h3>${item.name}</h3>` : html`<h2>${item.name}</h2>`}
                       <small>${item.category}</small>
                     </div>
                     ${arrow}</a
@@ -269,9 +300,9 @@ function study(item: Item, items: Item[], base: string) {
     )}
     <section class="split">
       <aside>
-        <h3>Role</h3>
+        <h2>Role</h2>
         <p>${item.role}</p>
-        <h3>Stack</h3>
+        <h2>Stack</h2>
         <p>${item.stack}</p>
       </aside>
       <div>
@@ -281,7 +312,7 @@ function study(item: Item, items: Item[], base: string) {
           ["Implementation", item.decisions],
         ].map(([name, copy]) =>
           copy
-            ? html`<h3>${name}</h3>
+            ? html`<h2>${name}</h2>
                 <p>${copy}</p>`
             : "",
         )}
@@ -317,12 +348,13 @@ export function render(
       (!n.target.startsWith("/p/") ||
         site.pages.some((p) => p.visible && "/p/" + p.slug === n.target)),
   );
-  const title = home
-    ? p.title
-    : (index ? p.workHeading : item?.name || page?.title || p.notFound) +
-      " — " +
-      p.name;
-  const image = item?.cover || items[0]?.cover;
+  const seo = metadata(site, path, item, page);
+  const indexable =
+    (origin === githubOrigin || origin === cmsOrigin) &&
+    !base &&
+    found &&
+    !item?.noIndex &&
+    !page?.noIndex;
   const body = html`<a class="skip" href="#main">Skip to content</a>
     ${
       home
@@ -388,12 +420,12 @@ export function render(
     html: shell({
       bundles,
       body,
-      title,
+      title: seo.title,
+      home,
       appearance: site.appearance,
       motion: p.motion,
-      description: item?.description || page?.description || p.description,
-      canonical: !base && found ? origin + path : null,
-      image: image && origin + image,
+      description: seo.description,
+      seo: indexable ? seo : undefined,
     }),
   };
 }

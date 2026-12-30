@@ -98,6 +98,8 @@ const title = (key: string) =>
 const long = [
   "body",
   "intro",
+  "seoDescription",
+  "workSeoDescription",
   "description",
   "about",
   "skills",
@@ -110,7 +112,16 @@ const long = [
   "stack",
 ];
 const templates: Record<string, FormFields> = {
-  pages: { slug: "", title: "", description: "", body: "", visible: true },
+  pages: {
+    slug: "",
+    title: "",
+    description: "",
+    body: "",
+    visible: true,
+    seoTitle: "",
+    seoDescription: "",
+    noIndex: false,
+  },
   navigation: { label: "All projects", target: "/work", visible: true },
   experience: { title: "", company: "", date: "", details: "" },
   quotes: { name: "", company: "", designation: "", testimonial: "" },
@@ -156,6 +167,11 @@ function Fields({
                 description: "Description",
                 stack: "Technology stack",
                 notFound: "404 page heading",
+                seoTitle: "Search title (optional)",
+                seoDescription: "Search description (optional)",
+                workSeoTitle: "Project index title (optional)",
+                workSeoDescription: "Project index description (optional)",
+                noIndex: "Keep public but exclude from search and sitemap",
               } as Record<string, string>
             )[k] || title(k),
           change = (next: string | boolean) => set({ ...value, [k]: next });
@@ -271,12 +287,15 @@ function Fields({
             {long.includes(k) ? (
               <textarea
                 rows={k === "details" ? 8 : 4}
+                maxLength={k.endsWith("eoDescription") ? 320 : undefined}
                 value={v}
                 onChange={(e) => change(e.target.value)}
               />
             ) : (
               <input
-                maxLength={k === "label" ? 18 : undefined}
+                maxLength={
+                  k === "label" ? 18 : k.endsWith("eoTitle") ? 140 : undefined
+                }
                 value={v}
                 onChange={(e) => change(e.target.value)}
               />
@@ -351,7 +370,7 @@ function List({
           </div>
           {typeof v !== "string" && (
             <Fields
-              value={v}
+              value={entry === "pages" ? { ...templates.pages, ...v } : v}
               pages={site.pages}
               set={(x) => set(value.map((row, j) => (i === j ? x : row)))}
             />
@@ -555,7 +574,13 @@ function Studio({ initial }: { initial: Snapshot }) {
     }
     const item =
       duplicate && projectData
-        ? { ...projectData, name, archived: false }
+        ? {
+            ...projectData,
+            name,
+            archived: false,
+            seoTitle: "",
+            seoDescription: "",
+          }
         : {
             name,
             category: "Web application",
@@ -720,6 +745,7 @@ function Studio({ initial }: { initial: Snapshot }) {
           "captionThree",
         ],
         Links: ["live", "source"],
+        SEO: ["seoTitle", "seoDescription", "noIndex"],
         Visibility: ["archived"],
       }
     : entry === "appearance"
@@ -741,7 +767,13 @@ function Studio({ initial }: { initial: Snapshot }) {
             "contactHeading",
           ],
           Contact: ["email", "github", "linkedin", "facebook"],
-          SEO: ["title", "description", "notFound"],
+          SEO: [
+            "title",
+            "description",
+            "workSeoTitle",
+            "workSeoDescription",
+            "notFound",
+          ],
         };
   const tab = Object.keys(groups)[group] ?? "Overview";
   const changeKeys = Object.keys({ ...original, ...current }).filter(
@@ -1326,11 +1358,19 @@ function Studio({ initial }: { initial: Snapshot }) {
                           ))}
                         </div>
                         <fieldset className="panel" disabled={busy}>
+                          {tab === "SEO" && (
+                            <p>
+                              {project
+                                ? "Leave the title and description blank to use the project details. The cover is your sharing image."
+                                : "The first two fields control your homepage. The project index uses its own title and description."}
+                            </p>
+                          )}
                           <Fields
                             value={Object.fromEntries(
                               groups[tab].map((key) => [
                                 key,
-                                current[key] ?? "",
+                                current[key] ??
+                                  (key === "noIndex" ? false : ""),
                               ]),
                             )}
                             set={(patch) => edit({ ...current, ...patch })}
