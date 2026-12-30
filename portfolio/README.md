@@ -4,11 +4,17 @@ The existing React/Vite site still uses `yarn build` and writes to `build/`. The
 
 ## Open the studio
 
-- [Portfolio](https://iamzubair6-github-io.pages.dev/) · [Owner dashboard](https://iamzubair6-github-io.pages.dev/admin) · [Review site](https://studio-review.iamzubair6-github-io.pages.dev/)
+- [Portfolio](https://iamzubair6.github.io/) · [Owner dashboard](https://iamzubair6-github-io.pages.dev/admin) · [Review site](https://studio-review.iamzubair6-github-io.pages.dev/)
 - Sign in through GitHub when the private app is connected. The Worker only accepts GitHub user 67875397. Each session lasts eight hours. Use **Sign out** when finished.
 - For a one-time sign-in code, use a terminal at the repository root on your Mac. Run `node portfolio/code.ts production` and paste the copied code under **Use a one-time sign-in code**. It expires after ten minutes and can be used once. Use `node portfolio/code.ts preview` for the review site. The command needs Wrangler signed into the portfolio account with D1 access. It finds the local CLI under `.portfolio/tools` or a Wrangler installation on PATH.
 - Check the environment in the toolbar before publishing. Production, preview and the local workspace have separate databases. Local edits do not automatically go online.
 
+
+## GitHub Pages and the CMS
+
+Pushing to `master` triggers both the GitHub Pages workflow and the Cloudflare production build. GitHub serves its own homepage, work index, project pages, custom pages, fonts, scripts and 3D scene. `/admin/` on GitHub provides a link to the secure dashboard on Cloudflare. CMS uploads are served by the same Cloudflare backend.
+
+Each GitHub build reads the published release from `/api/published` and renders the full site. A browser checks for newer content on page load without sending credentials. Private drafts and archive data are excluded. On a slow or unavailable connection, the built version stays usable. If you archive or remove public content, rebuild GitHub Pages to remove the older static copy. Newly added URLs work through the JavaScript fallback but return HTTP 404 to crawlers until rebuilt. Trigger the workflow manually after adding pages or changing search metadata to update the static copies, URLs and sitemap.
 
 ## Run from the repository root
 
@@ -59,7 +65,7 @@ Use **History → Download backup** before major changes. The ZIP contains the p
 
 ## Audit and migration
 
-The working branch is `portfolio/inside-the-interface`, based on `965e9031d279d687dde603e1dcf27c0cc2f9bca5`. The public GitHub API reported that commit on unprotected `master`. GitHub Actions builds on pushes to master and manual dispatch, using Node 20 and the root Yarn lockfile at baseline. The replacement GitHub Pages workflow runs a standalone TypeScript generator. Both public addresses returned HTTP 200 and referenced `index-ab2574e2.js`, matching the baseline. The Pages project is linked to GitHub. The pre-launch Pages deployment was `83ea14ae-988c-4021-a716-1b30b0d7ec79`. Preview and production use independent D1 databases. The legacy GitHub Pages workflow remains separate.
+Development started on `portfolio/inside-the-interface`, based on `965e9031d279d687dde603e1dcf27c0cc2f9bca5`. The public GitHub API reported that commit on unprotected `master`. GitHub Actions builds on pushes to master and manual dispatch, using Node 20 and the root Yarn lockfile at baseline. The current GitHub Pages workflow builds the TypeScript portfolio. Both public addresses returned HTTP 200 and referenced `index-ab2574e2.js`, matching the baseline. The Pages project is linked to GitHub. The pre-launch Pages deployment was `83ea14ae-988c-4021-a716-1b30b0d7ec79`. Preview and production use independent D1 databases. The previous site remains in the repository history.
 
 | Source | Destination | Status |
 | --- | --- | --- |
@@ -89,8 +95,8 @@ One ordinary HTML request reads the newest snapshot. Static assets are excluded 
 
 Use `PORTFOLIO_DB` for the D1 binding. The review branch `studio-review` uses `portfolio-cms-preview` and production uses `portfolio-cms-production`. Set `STUDIO_ORIGIN` to the exact HTTPS origin in each environment. Use `GITHUB_CLIENT_ID` and encrypted `GITHUB_CLIENT_SECRET` for the private app, with the exact origin followed by `/auth/callback`. Keep `LOCAL_KEY` and `LOCAL_ORIGIN` confined to local development.
 
-The Cloudflare release branch is `portfolio-live`. The Pages build command is `yarn --cwd portfolio install --frozen-lockfile && yarn portfolio:build`. The output directory is `.portfolio/site`. Use the pinned Node version. Apply additive migrations in `portfolio/migrations` to the selected database before deploying dependent code. The initial release should be seeded once. Subsequent builds leave the database untouched.
+The Cloudflare release branch is `master`. With `SKIP_DEPENDENCY_INSTALL=true`, the Pages build command is `npx --yes yarn@1.22.22 --cwd portfolio install --frozen-lockfile && npm run portfolio:build`. The output directory is `.portfolio/site`. Use the pinned Node version. Apply additive migrations in `portfolio/migrations` to the selected database before deploying dependent code. The initial release should be seeded once. Subsequent builds leave the database untouched.
 
-For a manual deployment, run `yarn portfolio:check`, then `node portfolio/build.ts --release`. Deploy the clean directory named in `.portfolio/deploy-target` with `wrangler pages deploy DIRECTORY --project-name iamzubair6-github-io --branch studio-review --no-bundle`. Verify the review site before deploying the same directory with `--branch portfolio-live`. Keep the previous deployment available under Cloudflare Pages → Deployments. For code failures use the Pages rollback control. For content errors use the studio release history. Check the database schema before reverting code.
+For a manual deployment, run `yarn portfolio:check`, then `node portfolio/build.ts --release`. Deploy the clean directory named in `.portfolio/deploy-target` with `wrangler pages deploy DIRECTORY --project-name iamzubair6-github-io --branch studio-review --no-bundle`. Verify the review site before deploying the same directory with `--branch master`. Keep the previous deployment available under Cloudflare Pages → Deployments. For code failures use the Pages rollback control. For content errors use the studio release history. Check the database schema before reverting code.
 
-The original site remains in `src/`. On pushes to `master`, GitHub Pages uses `portfolio/github-pages.ts` to link visitors to the current Cloudflare site, including project pages and section links. The dashboard runs on the production Cloudflare origin. Never upload `.portfolio/` itself. No payment information is needed by the code. Check Workers & Pages and D1 usage in the Cloudflare dashboard. Confirm screenshots, testimonial permissions and résumé content periodically.
+The original site remains in `src/`. The GitHub Actions artifact contains only the output of the public build in `portfolio/github-pages.ts`. The dashboard runs on the production Cloudflare origin. Never upload `.portfolio/` itself. No payment information is needed by the code. Check Workers & Pages and D1 usage in the Cloudflare dashboard. Confirm screenshots, testimonial permissions and résumé content periodically.
