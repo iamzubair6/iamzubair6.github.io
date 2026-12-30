@@ -63,6 +63,15 @@ function shell({
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
+        ${
+          motion && !admin
+            ? html`<style media="(prefers-reduced-motion: no-preference)">
+                @view-transition {
+                  navigation: auto;
+                }
+              </style>`
+            : ""
+        }
         <link rel="icon" href="/assets/favicon.svg" />
         <title>${title}</title>
         <meta name="description" content="${description}" />

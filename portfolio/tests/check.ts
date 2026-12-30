@@ -104,7 +104,7 @@ try {
   await page.close();
   await video.saveAs(dir + "interaction.webm");
   await video.delete();
-  assert.deepEqual(errors, []);
+  assert.equal(errors.length, 0, errors.join("\n"));
   for (const width of [320, 390, 414, 768, 1440, 1920]) {
     const device = await browser.newPage({
       viewport: { width, height: width < 500 ? 844 : 900 },
@@ -130,6 +130,14 @@ try {
     }
     await device.close();
   }
+  const navigation = await browser.newPage();
+  navigation.on("pageerror", (e) => errors.push(e.message));
+  await navigation.goto(base + "/work");
+  await navigation.locator(".row").first().click();
+  await navigation.waitForURL("**/work/maison");
+  await navigation.waitForTimeout(850);
+  assert.equal(errors.length, 0, errors.join("\n"));
+  await navigation.close();
   const reduced = await browser.newPage({
     reducedMotion: "reduce",
     viewport: { width: 1440, height: 900 },

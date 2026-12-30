@@ -956,9 +956,6 @@ body[data-motion="false"] *:before,
 .paused *:before {
   animation: none !important;
 }
-@view-transition {
-  navigation: auto;
-}
 ::view-transition-old(root) {
   animation: out 0.22s ease-in both;
 }
