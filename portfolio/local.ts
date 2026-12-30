@@ -15,6 +15,7 @@ const types: Record<string, string> = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
   ".webp": "image/webp",
   ".pdf": "application/pdf",
   ".woff2": "font/woff2",

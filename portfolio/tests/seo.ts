@@ -42,6 +42,10 @@ for (const path of urls) {
     else assert.equal(trail.itemListElement.at(-1).item, canonical);
   }
 }
+assert.equal(
+  data(html("/work/maison"))[2].description,
+  site.projects.maison.contribution,
+);
 assert.equal(titles.size, urls.length);
 assert.equal(descriptions.size, urls.length);
 for (const page of [

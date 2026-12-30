@@ -128,7 +128,10 @@ if (github) {
     minify: true,
     format: "esm",
     outfile: dest + "/_worker.js",
-    define: { BUNDLE: JSON.stringify(paths) },
+    // Server-rendered metadata can change without changing the client bundles.
+    define: {
+      BUNDLE: JSON.stringify({ ...paths, buildId: crypto.randomUUID() }),
+    },
     target: "es2022",
   });
   await fs.writeFile(

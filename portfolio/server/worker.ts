@@ -464,7 +464,7 @@ async function handle(req: Request, env: Env) {
     ...htmlHeaders,
     "Cache-Control": "no-cache",
     ...(isPreview ? { "X-Robots-Tag": "noindex, nofollow" } : {}),
-    ETag: `W/"${BUNDLE["main.ts"].split("/").pop()}-${BUNDLE["site.css"].split("/").pop()}-${release.id}-${encodeURIComponent(path)}"`,
+    ETag: `W/"${BUNDLE.buildId}-${release.id}-${encodeURIComponent(path)}"`,
   };
   if (req.headers.get("If-None-Match") === headers.ETag)
     return new Response(null, { status: 304, headers });

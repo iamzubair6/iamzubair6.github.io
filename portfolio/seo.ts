@@ -36,7 +36,12 @@ export function sitemap(site: SiteData) {
 
 function summary(value: string) {
   const content = value.replace(/\s+/g, " ").trim();
-  if (content.length <= 165) return content;
+  // Preserve the final words of a short sentence instead of clipping them.
+  if (
+    content.length <= 165 ||
+    (content.length <= 185 && /[.!?]$/.test(content))
+  )
+    return content;
   const prefix = Array.from(content).slice(0, 162).join("");
   const sentence = prefix.lastIndexOf(". ");
   return sentence > 85
@@ -58,7 +63,13 @@ export function metadata(
     : index
       ? p.workSeoTitle || "Frontend projects — " + p.name
       : item
-        ? item.seoTitle || item.name + " · " + item.category + " — " + p.name
+        ? item.seoTitle ||
+          item.name +
+            (item.name.toLowerCase().endsWith(item.category.toLowerCase())
+              ? ""
+              : " · " + item.category) +
+            " — " +
+            p.name
         : page?.seoTitle || (page?.title || p.notFound) + " — " + p.name;
   const projects = site.order.filter(
     (k) => !site.projects[k].archived && !site.projects[k].noIndex,
