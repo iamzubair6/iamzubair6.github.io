@@ -27,3 +27,7 @@ dist-ssr
 
 # vscode
 .vscode
+# Local portfolio preview, data and test output
+/.portfolio/
+/.wrangler/
+.dev.vars*

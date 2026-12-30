@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS studio_codes (
+ token TEXT PRIMARY KEY,
+ origin TEXT NOT NULL,
+ expires INTEGER NOT NULL
+);

@@ -10,6 +10,19 @@ export default defineConfig({
     outDir: "build",
   },
   server: {
+    // Never serve local CMS data or credentials through the legacy dev server.
+    fs: {
+      deny: [
+        "*.pem",
+        "*.crt",
+        ".env",
+        ".env.*",
+        "**/.git/**",
+        "**/.portfolio/**",
+        "**/.wrangler/**",
+        "**/.dev.vars*",
+      ],
+    },
     port: 3000,
     open: true,
   },
