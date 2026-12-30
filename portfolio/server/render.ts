@@ -4,6 +4,7 @@ import type { SiteData, ProjectData } from "./schema.ts";
 type Item = ProjectData & { slug: string; url: string };
 type Profile = SiteData["profile"];
 type Page = {
+  bundles?: typeof BUNDLE;
   title: string;
   description?: string;
   canonical?: string | null;
@@ -49,6 +50,7 @@ const arrow = html`<svg
 </svg>`;
 const mark = new Markup(logo);
 function shell({
+  bundles = BUNDLE,
   title,
   description = "",
   canonical,
@@ -84,11 +86,11 @@ function shell({
           type="font/woff2"
           crossorigin
         />
-        <link rel="stylesheet" href="${BUNDLE["site.css"]}" />
-        ${admin ? html`<link rel="stylesheet" href="${BUNDLE["editor.css"]}" />` : ""}
+        <link rel="stylesheet" href="${bundles["site.css"]}" />
+        ${admin ? html`<link rel="stylesheet" href="${bundles["editor.css"]}" />` : ""}
         <script
           type="module"
-          src="${BUNDLE[admin ? "admin.tsx" : "main.ts"]}"
+          src="${bundles[admin ? "admin.tsx" : "main.ts"]}"
         ></script>
       </head>
       <body
@@ -293,6 +295,7 @@ export function render(
   path: string,
   origin: string,
   base = "",
+  bundles?: typeof BUNDLE,
 ) {
   const p = site.profile;
   const items = site.order
@@ -383,6 +386,7 @@ export function render(
   return {
     status: found ? 200 : 404,
     html: shell({
+      bundles,
       body,
       title,
       appearance: site.appearance,

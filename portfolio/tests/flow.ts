@@ -115,6 +115,19 @@ export async function flow(
     (await request.post(base + "/api/admin/save", { data: other })).status(),
     403,
   );
+  const endpoint = base + "/api/published";
+  const feed = await anonymous.request.get(endpoint);
+  assert.equal(
+    feed.headers()["access-control-allow-origin"],
+    "https://iamzubair6.github.io",
+  );
+  assert.ok(!feed.headers()["access-control-allow-credentials"]);
+  assert.ok(!(await feed.text()).includes("Other draft"));
+  assert.equal(
+    (await anonymous.request.get(endpoint + "?since=1")).status(),
+    204,
+  );
+  assert.equal((await post("/api/published", {})).status(), 403);
   await page.getByLabel("Name", { exact: true }).fill("Private Maison");
   await wait("Saved");
   await click("Media");
@@ -150,6 +163,15 @@ export async function flow(
   assert.ok(!(await (await publicGet("/work")).text()).includes("Other draft"));
   const live = await state();
   assert.equal(live.id, 2);
+  const freshFeed = await (
+    await anonymous.request.get(endpoint + "?since=1")
+  ).json();
+  assert.equal(freshFeed.site.projects.maison.name, "Private Maison");
+  assert.equal(
+    freshFeed.site.projects.ouropero.name,
+    original.site.projects.ouropero.name,
+  );
+  assert.deepEqual(Object.keys(freshFeed), ["release", "site"]);
   assert.ok(live.drafts.ouropero && !live.drafts.maison);
   assert.equal(
     (

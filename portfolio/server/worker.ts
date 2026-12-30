@@ -1,3 +1,4 @@
+import { published, githubOrigin } from "../published.ts";
 import type { D1Database } from "@cloudflare/workers-types";
 import type { SiteData } from "./schema.ts";
 import type { ZodType } from "zod";
@@ -236,6 +237,17 @@ async function handle(req: Request, env: Env) {
   site.pages ??= [];
   site.appearance ??= fields.appearance.parse(undefined);
   site.sections ??= fields.sections.parse(undefined);
+  if (path === "/api/published") {
+    const headers = {
+      "Access-Control-Allow-Origin": githubOrigin,
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex",
+    };
+    if (url.searchParams.get("since") === String(release.id))
+      return new Response(null, { status: 204, headers });
+    return Response.json(published(site, release.id), { headers });
+  }
   if (path.startsWith("/media/")) {
     const id = path.slice(7),
       published = mediaIn(site).has(id);
