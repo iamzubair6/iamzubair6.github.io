@@ -7,7 +7,8 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
-    "portfolio:build": "yarn portfolio:check && node portfolio/build.ts",
+    "portfolio:build": "npm run portfolio:check && node portfolio/build.ts",
+    "portfolio:github": "npm run portfolio:check && node portfolio/build.ts --github",
     "portfolio": "yarn portfolio:build && node portfolio/local.ts",
     "portfolio:test": "yarn portfolio:build && node portfolio/tests/check.ts",
     "portfolio:check": "portfolio/node_modules/.bin/tsc --project portfolio"

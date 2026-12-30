@@ -1,4 +1,4 @@
-name: Publish portfolio links to GitHub Pages
+name: Deploy portfolio to GitHub Pages
 
 on:
   # Runs on pushes targeting the default branch
@@ -31,15 +31,18 @@ jobs:
         uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-      - name: Generate portfolio links
-        run: node --experimental-strip-types portfolio/github-pages.ts
+          node-version-file: '.nvmrc'
+      - name: Install locked portfolio dependencies
+        run: npx --yes yarn@1.22.22 --cwd portfolio install --frozen-lockfile
+      - name: Build static portfolio with published CMS content
+        id: site
+        run: npm run portfolio:github
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './.portfolio/github-pages'
+          path: ${{ steps.site.outputs.directory }}
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

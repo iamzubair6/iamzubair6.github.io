@@ -4,10 +4,14 @@ import { build } from "esbuild";
 import fs from "node:fs/promises";
 import { basename } from "node:path";
 import { Site } from "./server/schema.ts";
-const dest = process.argv.includes("--release")
-  ? await fs.mkdtemp(".portfolio/deploy-")
-  : ".portfolio/site";
-if (dest !== ".portfolio/site")
+const github = process.argv.includes("--github");
+await fs.mkdir(".portfolio", { recursive: true });
+const dest = github
+  ? await fs.mkdtemp(".portfolio/pages-")
+  : process.argv.includes("--release")
+    ? await fs.mkdtemp(".portfolio/deploy-")
+    : ".portfolio/site";
+if (!github && dest !== ".portfolio/site")
   await fs.writeFile(".portfolio/deploy-target", dest);
 await fs.mkdir(dest + "/assets", { recursive: true });
 // Read the original project data without executing the old UI or shipping unused images.
@@ -74,10 +78,11 @@ for (const file of ["dusk.webp", "mobile-dusk.webp"])
   await fs.copyFile("portfolio/client/" + file, dest + "/assets/" + file);
 const result = await build({
   entryPoints: [
-    "portfolio/client/main.ts",
-    "portfolio/client/admin.tsx",
+    github ? "portfolio/client/github.ts" : "portfolio/client/main.ts",
+    ...(github
+      ? []
+      : ["portfolio/client/admin.tsx", "portfolio/client/editor.css"]),
     "portfolio/client/site.css",
-    "portfolio/client/editor.css",
   ],
   format: "esm",
   splitting: true,
@@ -96,17 +101,26 @@ const paths = Object.fromEntries(
     .filter(([, v]) => v.entryPoint)
     .map(([key, v]) => [basename(v.entryPoint!), key.slice(dest.length)]),
 );
-await build({
-  entryPoints: ["portfolio/server/worker.ts"],
-  bundle: true,
-  minify: true,
-  format: "esm",
-  outfile: dest + "/_worker.js",
-  define: { BUNDLE: JSON.stringify(paths) },
-  target: "es2022",
-});
-await fs.writeFile(
-  dest + "/_routes.json",
-  JSON.stringify({ version: 1, include: ["/*"], exclude: ["/assets/*"] }),
-);
+if (github) {
+  const { githubPages } = await import("./github-pages.ts");
+  await githubPages(dest, { ...paths, "main.ts": paths["github.ts"] });
+  console.log("GitHub Pages artifact", dest);
+  if (process.env.GITHUB_OUTPUT)
+    await fs.appendFile(process.env.GITHUB_OUTPUT, "directory=" + dest + "\n");
+  else await fs.writeFile(".portfolio/github-target", dest);
+} else {
+  await build({
+    entryPoints: ["portfolio/server/worker.ts"],
+    bundle: true,
+    minify: true,
+    format: "esm",
+    outfile: dest + "/_worker.js",
+    define: { BUNDLE: JSON.stringify(paths) },
+    target: "es2022",
+  });
+  await fs.writeFile(
+    dest + "/_routes.json",
+    JSON.stringify({ version: 1, include: ["/*"], exclude: ["/assets/*"] }),
+  );
+}
 console.log("Built portfolio", paths);
